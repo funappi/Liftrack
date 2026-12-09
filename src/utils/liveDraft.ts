@@ -4,7 +4,7 @@ import { loadJSON, saveJSON } from './storage';
 // A live session survives a closed tab, a phone lock or an app kill: the draft is rewritten on every change
 // and removed when the session is finished or abandoned.
 
-export const LIVE_DRAFT_KEY = 'volt_live_draft';
+const LIVE_DRAFT_KEY = 'volt_live_draft';
 
 export interface LiveDraft {
   workout: Workout;

@@ -1,14 +1,13 @@
 /**
  * @license
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  */
 
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { TabType, Workout, UserStats, AchievementBadge, ScheduledDay } from './types';
 import { initialUserStats, sampleWorkouts, sampleWeekSchedule, sampleBadges } from './data/mockData';
 import { useVoltData } from './data/VoltDataContext';
-import { todayISO } from './data/model';
-import { currentWeight, latestComposition, totalKcal, totalVisits, checkedDaysCount } from './data/selectors';
+import { LoggedExercise, todayISO } from './data/model';
 import { Header } from './components/Header';
 import { Navbar } from './components/Navbar';
 import { HomeTab } from './components/HomeTab';
@@ -17,6 +16,8 @@ import { ProgressionTab } from './components/ProgressionTab';
 import { WorkoutDetailModal } from './components/WorkoutDetailModal';
 import { deriveUserStats } from './data/derive';
 import { LiveWorkoutView } from './components/LiveWorkoutView';
+import { ResumeLiveDraftModal } from './components/ResumeLiveDraftModal';
+import { LiveDraft, clearLiveDraft, draftHasProgress, loadLiveDraft } from './utils/liveDraft';
 import { loadJSON, saveJSON } from './utils/storage';
 import { CUSTOM_WORKOUT_PREFIX, isCustomWorkout } from './utils/workouts';
 import { DayKey, getParisDayKey } from './utils/dates';
@@ -156,6 +157,13 @@ export default function App() {
   // Modal & Live workout states
   const [selectedWorkoutForModal, setSelectedWorkoutForModal] = useState<Workout | null>(null);
   const [activeLiveWorkout, setActiveLiveWorkout] = useState<Workout | null>(null);
+  // Séance en direct interrompue (appli fermée ou tuée) : proposée au démarrage si quelque chose avait été fait
+  const [interruptedDraft, setInterruptedDraft] = useState<LiveDraft | null>(() => {
+    const draft = loadLiveDraft();
+    return draft && draftHasProgress(draft) ? draft : null;
+  });
+  // Brouillon repris : la vue de séance repart de cet état au lieu d'une séance vierge
+  const [resumedDraft, setResumedDraft] = useState<LiveDraft | null>(null);
   const [showBodyCompositionModal, setShowBodyCompositionModal] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSectionId | null>(null);
   const [finishedSummary, setFinishedSummary] = useState<{
@@ -255,14 +263,33 @@ export default function App() {
     setActiveLiveWorkout(workout);
   };
 
+  const handleResumeDraft = () => {
+    if (!interruptedDraft) return;
+    setResumedDraft(interruptedDraft);
+    setActiveLiveWorkout(interruptedDraft.workout);
+    setInterruptedDraft(null);
+  };
+
+  const handleDiscardDraft = () => {
+    clearLiveDraft();
+    setInterruptedDraft(null);
+  };
+
+  const closeLiveWorkout = () => {
+    setActiveLiveWorkout(null);
+    setResumedDraft(null);
+  };
+
   // Handle finishing workout from Live View
   const handleFinishLiveWorkout = (summary: {
     workout: Workout;
     durationSeconds: number;
     completedSetsCount: number;
     totalVolumeKg: number;
+    exercises: LoggedExercise[];
+    notes?: string;
   }) => {
-    setActiveLiveWorkout(null);
+    closeLiveWorkout();
     setFinishedSummary(summary);
 
     const plannedSec = Math.max(1, summary.workout.durationMin * 60);
@@ -275,6 +302,8 @@ export default function App() {
       durationSec: summary.durationSeconds,
       kcal,
       volumeKg: summary.totalVolumeKg,
+      exercises: summary.exercises.length > 0 ? summary.exercises : undefined,
+      notes: summary.notes,
     });
 
     // Mark today's planned session of this workout as done (persisted)
@@ -392,9 +421,16 @@ export default function App() {
         {activeLiveWorkout && (
           <LiveWorkoutView
             workout={activeLiveWorkout}
+            history={data.sessions}
+            draft={resumedDraft}
             onFinish={handleFinishLiveWorkout}
-            onExit={() => setActiveLiveWorkout(null)}
+            onExit={closeLiveWorkout}
           />
+        )}
+
+        {/* Séance interrompue retrouvée au démarrage */}
+        {interruptedDraft && (
+          <ResumeLiveDraftModal draft={interruptedDraft} onResume={handleResumeDraft} onDiscard={handleDiscardDraft} />
         )}
 
         <Suspense fallback={null}>
