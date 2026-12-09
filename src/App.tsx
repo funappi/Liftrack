@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  */
 
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { TabType, Workout, UserStats, AchievementBadge, ScheduledDay } from './types';
 import { initialUserStats, sampleWorkouts, sampleWeekSchedule, sampleBadges } from './data/mockData';
 import { useVoltData } from './data/VoltDataContext';
@@ -11,11 +11,8 @@ import { LoggedExercise, todayISO } from './data/model';
 import { Header } from './components/Header';
 import { Navbar } from './components/Navbar';
 import { HomeTab } from './components/HomeTab';
-import { WorkoutsTab } from './components/WorkoutsTab';
-import { ProgressionTab } from './components/ProgressionTab';
 import { WorkoutDetailModal } from './components/WorkoutDetailModal';
 import { deriveUserStats } from './data/derive';
-import { LiveWorkoutView } from './components/LiveWorkoutView';
 import { ResumeLiveDraftModal } from './components/ResumeLiveDraftModal';
 import { LiveDraft, clearLiveDraft, draftHasProgress, loadLiveDraft } from './utils/liveDraft';
 import { loadJSON, saveJSON } from './utils/storage';
@@ -23,9 +20,13 @@ import { CUSTOM_WORKOUT_PREFIX, isCustomWorkout } from './utils/workouts';
 import { DayKey, getParisDayKey } from './utils/dates';
 import { applyThemeToDocument, getThemeBase, loadThemeId, saveThemeId } from './themes';
 import { startNotificationScheduler } from './utils/notifications';
-import { SettingsScreen, SettingsSectionId } from './components/SettingsScreen';
+import type { SettingsSectionId } from './components/SettingsScreen';
 
-// Heavy modals only opened on demand: loaded in separate chunks
+// Heavy screens and modals only opened on demand: loaded in separate chunks
+const LiveWorkoutView = lazy(() => import('./components/LiveWorkoutView').then((m) => ({ default: m.LiveWorkoutView })));
+const WorkoutsTab = lazy(() => import('./components/WorkoutsTab').then((m) => ({ default: m.WorkoutsTab })));
+const ProgressionTab = lazy(() => import('./components/ProgressionTab').then((m) => ({ default: m.ProgressionTab })));
+const SettingsScreen = lazy(() => import('./components/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
 const WorkoutFinishedModal = lazy(() =>
   import('./components/WorkoutFinishedModal').then((m) => ({ default: m.WorkoutFinishedModal }))
 );
@@ -38,6 +39,8 @@ const DELETED_WORKOUTS_KEY = 'volt_deleted_workout_ids';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('home');
+  // Tabs are loaded on demand: the current tab stays on screen until the next one is ready
+  const changeTab = (tab: TabType) => startTransition(() => setActiveTab(tab));
 
   // Persisted user stats in localStorage
   const [userStats, setUserStats] = useState<UserStats>(() => loadJSON('volt_user_stats', initialUserStats));
@@ -343,6 +346,7 @@ export default function App() {
 
         {/* Dynamic Tab Views */}
         <main className="flex-1">
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
           {activeTab === 'home' && (
             <HomeTab
               userStats={stats}
@@ -351,7 +355,7 @@ export default function App() {
               schedule={schedule}
               onSelectWorkout={(w) => setSelectedWorkoutForModal(w)}
               onStartWorkout={handleStartWorkout}
-              onNavigateToTab={(tab) => setActiveTab(tab)}
+              onNavigateToTab={changeTab}
               onUpdateUserStats={handleUpdateUserStats}
               onUnlockBadge={handleUnlockBadge}
               onOpenBodyComposition={() => setShowBodyCompositionModal(true)}
@@ -386,11 +390,12 @@ export default function App() {
               theme={theme}
             />
           )}
+          </Suspense>
         </main>
 
         {/* Bottom Mobile Navigation (3 tabs) */}
         {!activeLiveWorkout && (
-          <Navbar activeTab={activeTab} onTabChange={(tab) => setActiveTab(tab)} theme={theme} />
+          <Navbar activeTab={activeTab} onTabChange={changeTab} theme={theme} />
         )}
 
         {/* Workout Detail Modal (Checklist of exercises before starting) */}
@@ -405,27 +410,32 @@ export default function App() {
 
         {/* Settings (gear icon) */}
         {settingsSection && !activeLiveWorkout && (
-          <SettingsScreen
-            initialSection={settingsSection}
-            userStats={stats}
-            onUpdateUserStats={handleUpdateUserStats}
-            themeId={themeId}
-            onApplyTheme={handleApplyTheme}
-            getNotificationContext={() => ({ schedule: scheduleRef.current, workouts: workoutsRef.current })}
-            onClose={() => setSettingsSection(null)}
-            theme={theme}
-          />
+          <Suspense fallback={null}>
+            <SettingsScreen
+              initialSection={settingsSection}
+              userStats={stats}
+              onUpdateUserStats={handleUpdateUserStats}
+              themeId={themeId}
+              onApplyTheme={handleApplyTheme}
+              getNotificationContext={() => ({ schedule: scheduleRef.current, workouts: workoutsRef.current })}
+              onClose={() => setSettingsSection(null)}
+              theme={theme}
+            />
+          </Suspense>
         )}
 
         {/* Live Full-Screen Workout Mode */}
         {activeLiveWorkout && (
-          <LiveWorkoutView
-            workout={activeLiveWorkout}
-            history={data.sessions}
-            draft={resumedDraft}
-            onFinish={handleFinishLiveWorkout}
-            onExit={closeLiveWorkout}
-          />
+          // The cover avoids a flash of the page underneath while the screen's chunk loads
+          <Suspense fallback={<div className="fixed inset-0 z-50 bg-[#090909]" />}>
+            <LiveWorkoutView
+              workout={activeLiveWorkout}
+              history={data.sessions}
+              draft={resumedDraft}
+              onFinish={handleFinishLiveWorkout}
+              onExit={closeLiveWorkout}
+            />
+          </Suspense>
         )}
 
         {/* Séance interrompue retrouvée au démarrage */}
