@@ -8,7 +8,7 @@ export interface RepRange {
   max: number;
 }
 
-export const DEFAULT_REP_RANGE: RepRange = { min: 8, max: 12 };
+const DEFAULT_REP_RANGE: RepRange = { min: 8, max: 12 };
 
 /** "8-12" -> 8..12, "10" / 10 -> 10..10, anything else (0, "max", "") -> null */
 export const parseRepRange = (reps: number | string | undefined | null): RepRange | null => {

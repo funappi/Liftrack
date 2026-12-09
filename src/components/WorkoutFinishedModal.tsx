@@ -129,7 +129,7 @@ export const WorkoutFinishedModal: React.FC<WorkoutFinishedModalProps> = ({
             <span className="text-2xs font-bold text-[#A7A7A7] uppercase flex items-center gap-1">
               <Dumbbell className="w-3 h-3 text-[#00C6FF]" /> Séries faites
             </span>
-            <p className="text-lg font-black text-white num">{completedSetsCount} séries</p>
+            <p className="text-lg font-black text-white num">{completedSetsCount} série{completedSetsCount > 1 ? 's' : ''}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-[#181818] border border-white/[0.06] space-y-0.5">
