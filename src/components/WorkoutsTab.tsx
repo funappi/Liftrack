@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Clock, Flame, Plus, ChevronRight, Trash2, Play } from 'lucide-react';
-import { ScheduledDay, Workout } from '../types';
+import { ScheduledDay, Workout, ThemeMode } from '../types';
 import { CreateWorkoutModal } from './CreateWorkoutModal';
 import { ScheduleWorkoutModal } from './ScheduleWorkoutModal';
+import { RunCard } from './RunCard';
 import { WeeklyTracker, getGradientClass } from './WeeklyTracker';
 import { BlockGrid } from './layout/BlockGrid';
 import { DAY_KEYS, DayKey, getParisDayKey } from '../utils/dates';
@@ -15,10 +16,12 @@ interface WorkoutsTabProps {
   onSaveCustomWorkout?: (workout: Workout, launchImmediately?: boolean) => void;
   onDeleteWorkout?: (workoutId: string) => void;
   onScheduleWorkout?: (dayKey: DayKey, workoutId: string) => void;
+  /** Lance le mode course (nouvelle course, ou reprise du brouillon) */
+  onStartRun?: (resume: boolean) => void;
   weeklyGoal?: number;
   weeklyVolumeTargetKg?: number;
   onRemoveScheduledWorkout?: (dayKey: string, sessionId: string) => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -38,6 +41,7 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({
   onSaveCustomWorkout,
   onDeleteWorkout,
   onScheduleWorkout,
+  onStartRun,
   weeklyGoal,
   weeklyVolumeTargetKg,
   onRemoveScheduledWorkout,
@@ -172,6 +176,9 @@ export const WorkoutsTab: React.FC<WorkoutsTabProps> = ({
             </div>
             </>
           ),
+          run: onStartRun ? (
+            <RunCard theme={theme} onStart={() => onStartRun(false)} onResume={() => onStartRun(true)} />
+          ) : null,
           list: (
             <>
             {/* Workouts list: every workout of the app (created + already scheduled) */}

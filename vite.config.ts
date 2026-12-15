@@ -1,15 +1,26 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig({
+/**
+ * Politique de contenu (CSP) ajoutée au seul build de production : le serveur de développement a besoin de scripts en ligne.
+ * Volontairement minimale : pas de default-src ni de connect-src (worker-src blob: : canvas-confetti crée son worker à partir d'un blob).
+ */
+const CSP = "script-src 'self'; object-src 'none'; base-uri 'self'; worker-src 'self' blob:"
+const cspPlugin = (): Plugin => ({
+  name: 'csp-production',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+})
+
+export default defineConfig(({command}) => ({
   // Served from https://funappi.github.io/Liftrack/ (GitHub Pages project site)
   base: '/Liftrack/',
   plugins: [
     react(),
     tailwindcss(),
+    ...(command === 'build' ? [cspPlugin()] : []),
     VitePWA({
       // Custom service worker (src/sw.ts): workbox precache + daily notifications
       // (Periodic Background Sync, notification click)
@@ -46,4 +57,4 @@ export default defineConfig({
       '@': path.resolve(__dirname, '.'),
     },
   },
-});
+}));

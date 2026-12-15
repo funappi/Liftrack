@@ -1,22 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { X, Trophy, TrendingUp, Calendar, Plus, Trash2, Edit3, Check, AlertCircle, RotateCcw } from 'lucide-react';
 import { useVoltData } from '../data/VoltDataContext';
-import { ISODate, LIMITS, PREntry, TrackedExercise, formatShortDate, sanitizeNumber, todayISO } from '../data/model';
-import { currentPR, prGain, prProgressPct, sortedHistory, startPR } from '../data/selectors';
+import { ISODate, LIMITS, PREntry, formatShortDate, parseLoad, sanitizeNumber, signed, todayISO } from '../data/model';
+import { currentPR, prGain, prProgressPct, recordEntry, sortedHistory, startPR } from '../data/selectors';
+import type { ThemeMode } from '../types';
 
 interface PRProgressionModalProps {
   /** Exercise (TrackedExercise.id) opened first */
   exerciseId: string;
   onClose: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 // --- Input validation (strings from inputs → validated numbers, never NaN) ---
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
-const parseLoad = (s: string): number | null => {
-  const n = sanitizeNumber(s, LIMITS.loadKg[0], LIMITS.loadKg[1]);
-  return n !== null && n > 0 ? n : null;
-};
 /** undefined = empty (optional), null = invalid */
 const parseReps = (s: string): number | undefined | null => {
   if (!s.trim()) return undefined;
@@ -26,15 +23,67 @@ const parseReps = (s: string): number | undefined | null => {
 const validDate = (s: string): s is ISODate => ISO_RE.test(s) && !Number.isNaN(new Date(s).getTime()) && s <= todayISO();
 
 const fmtKg = (n: number | null) => (n === null ? '—' : `${n}`);
-const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
-/** Date of the entry holding the current record (latest one if reached several times) */
-const recordEntry = (ex: TrackedExercise): PREntry | null => {
-  const cur = currentPR(ex);
-  if (cur === null) return null;
-  const hits = sortedHistory(ex).filter((h) => h.weightKg === cur);
-  return hits[hits.length - 1] ?? null;
-};
+// Date / load / reps / note fields shared by the "add a milestone" form and the history entry editor
+const EntryFields: React.FC<{
+  date: string;
+  weight: string;
+  reps: string;
+  notes: string;
+  onDate: (v: string) => void;
+  onWeight: (v: string) => void;
+  onReps: (v: string) => void;
+  onNotes: (v: string) => void;
+  repsLabel: string;
+  notesPlaceholder: string;
+}> = ({ date, weight, reps, notes, onDate, onWeight, onReps, onNotes, repsLabel, notesPlaceholder }) => (
+  <>
+    <div className="grid grid-cols-3 gap-2">
+      <div>
+        <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Date</label>
+        <input
+          type="date"
+          value={date}
+          max={todayISO()}
+          onChange={(e) => onDate(e.target.value)}
+          className="w-full bg-[#121212] border border-white/15 rounded-control px-2 py-1.5 text-caption text-white font-bold"
+        />
+      </div>
+      <div>
+        <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Charge (KG)</label>
+        <input
+          type="number"
+          inputMode="decimal"
+          step="0.5"
+          min="0"
+          value={weight}
+          onChange={(e) => onWeight(e.target.value)}
+          className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white font-black font-mono num"
+        />
+      </div>
+      <div>
+        <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">{repsLabel}</label>
+        <input
+          type="number"
+          inputMode="numeric"
+          min="1"
+          value={reps}
+          onChange={(e) => onReps(e.target.value)}
+          placeholder="—"
+          className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white font-black font-mono num placeholder:text-[#666666]"
+        />
+      </div>
+    </div>
+    <input
+      type="text"
+      value={notes}
+      onChange={(e) => onNotes(e.target.value)}
+      placeholder={notesPlaceholder}
+      maxLength={120}
+      className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white placeholder:text-[#666666]"
+    />
+  </>
+);
 
 // One editable history entry (Modifier PR tab)
 const EntryEditor: React.FC<{
@@ -80,49 +129,17 @@ const EntryEditor: React.FC<{
 
   return (
     <div className={`p-3 rounded-control bg-[#1A1A1A] border space-y-2 ${isRecord ? 'border-[#EC4899]/40' : 'border-white/5'}`}>
-      <div className="grid grid-cols-3 gap-2">
-        <div>
-          <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Date</label>
-          <input
-            type="date"
-            value={date}
-            max={todayISO()}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full bg-[#121212] border border-white/15 rounded-control px-2 py-1.5 text-caption text-white font-bold"
-          />
-        </div>
-        <div>
-          <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Charge (KG)</label>
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.5"
-            min="0"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-            className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white font-black font-mono num"
-          />
-        </div>
-        <div>
-          <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Reps</label>
-          <input
-            type="number"
-            inputMode="numeric"
-            min="1"
-            value={reps}
-            onChange={(e) => setReps(e.target.value)}
-            placeholder="—"
-            className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white font-black font-mono num placeholder:text-[#666666]"
-          />
-        </div>
-      </div>
-      <input
-        type="text"
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        placeholder="Note optionnelle"
-        maxLength={120}
-        className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white placeholder:text-[#666666]"
+      <EntryFields
+        date={date}
+        weight={weight}
+        reps={reps}
+        notes={notes}
+        onDate={setDate}
+        onWeight={setWeight}
+        onReps={setReps}
+        onNotes={setNotes}
+        repsLabel="Reps"
+        notesPlaceholder="Note optionnelle"
       />
       {error && <p className="text-caption font-bold text-rose-400">{error}</p>}
       <div className="flex items-center justify-between">
@@ -195,50 +212,17 @@ const AddEntryForm: React.FC<{
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <div>
-          <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Date</label>
-          <input
-            type="date"
-            value={date}
-            max={todayISO()}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full bg-[#121212] border border-white/15 rounded-control px-2 py-1.5 text-caption text-white font-bold"
-          />
-        </div>
-        <div>
-          <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Charge (KG)</label>
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.5"
-            min="0"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-            className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white font-black font-mono num"
-          />
-        </div>
-        <div>
-          <label className="text-2xs text-[#A7A7A7] block font-bold mb-1">Répétitions</label>
-          <input
-            type="number"
-            inputMode="numeric"
-            min="1"
-            value={reps}
-            onChange={(e) => setReps(e.target.value)}
-            placeholder="—"
-            className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white font-black font-mono num placeholder:text-[#666666]"
-          />
-        </div>
-      </div>
-
-      <input
-        type="text"
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        maxLength={120}
-        placeholder="Note optionnelle (ex: Barre nette, spotter, RPE 9)"
-        className="w-full bg-[#121212] border border-white/15 rounded-control px-2.5 py-1.5 text-xs text-white placeholder:text-[#666666]"
+      <EntryFields
+        date={date}
+        weight={weight}
+        reps={reps}
+        notes={notes}
+        onDate={setDate}
+        onWeight={setWeight}
+        onReps={setReps}
+        onNotes={setNotes}
+        repsLabel="Répétitions"
+        notesPlaceholder="Note optionnelle (ex: Barre nette, spotter, RPE 9)"
       />
 
       {existingDates.includes(date) && !error && (

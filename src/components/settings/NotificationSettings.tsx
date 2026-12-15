@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Bell, BellOff, Clock, Send } from 'lucide-react';
-import { ScheduledDay, Workout } from '../../types';
+import { ScheduledDay, Workout, ThemeMode } from '../../types';
 import {
   DENIED_HELP,
   NotificationPermissionStatus,
@@ -14,7 +14,7 @@ import {
 } from '../../utils/notifications';
 
 interface NotificationSettingsProps {
-  theme: 'dark' | 'warm-light';
+  theme: ThemeMode;
   getContext: () => { schedule: ScheduledDay[]; workouts: Workout[] };
 }
 

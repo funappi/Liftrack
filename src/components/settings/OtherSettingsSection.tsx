@@ -2,9 +2,10 @@ import React, { useRef, useState } from 'react';
 import { AlertTriangle, Check, Download, Timer, Smile, Upload, Volume2, VolumeX } from 'lucide-react';
 import { loadDefaultRestSeconds, loadMascotEnabled, loadSoundEnabled, saveDefaultRestSeconds, saveMascotEnabled, saveSoundEnabled } from '../../utils/preferences';
 import { BackupFile, backupFileName, exportBackup, parseBackup, restoreBackup } from '../../utils/backup';
+import type { ThemeMode } from '../../types';
 
-export interface OtherSettingsSectionProps {
-  theme: 'dark' | 'warm-light';
+interface OtherSettingsSectionProps {
+  theme: ThemeMode;
 }
 
 const REST_PRESETS = [45, 60, 90, 120, 180];
@@ -17,6 +18,34 @@ const formatRest = (s: number) => {
 };
 
 type Status = { kind: 'ok' | 'error'; text: string } | null;
+
+// Boolean preference kept in state and persisted on every toggle
+const usePersistedFlag = (load: () => boolean, save: (value: boolean) => void) => {
+  const [on, setOn] = useState<boolean>(load);
+  const toggle = () => {
+    const next = !on;
+    setOn(next);
+    save(next);
+  };
+  return [on, toggle] as const;
+};
+
+const ToggleSwitch: React.FC<{ on: boolean; onToggle: () => void; label: string; isLight: boolean }> = ({ on, onToggle, label, isLight }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={on}
+    aria-label={label}
+    onClick={onToggle}
+    className={`relative w-12 h-7 shrink-0 rounded-full transition-colors ${
+      on ? 'bg-gradient-to-r from-[#7C3AED] to-[#EC4899]' : isLight ? 'bg-[#e5d2c1]' : 'bg-[#2a2a2a]'
+    }`}
+  >
+    <span
+      className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`}
+    />
+  </button>
+);
 
 export function OtherSettingsSection({ theme }: OtherSettingsSectionProps) {
   const isLight = theme === 'warm-light';
@@ -37,22 +66,13 @@ export function OtherSettingsSection({ theme }: OtherSettingsSectionProps) {
   };
 
   // Sounds
-  const [soundOn, setSoundOn] = useState<boolean>(() => loadSoundEnabled());
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    saveSoundEnabled(next);
-  };
+  const [soundOn, toggleSound] = usePersistedFlag(loadSoundEnabled, saveSoundEnabled);
 
   // Home mascot
-  const [mascotOn, setMascotOn] = useState<boolean>(() => loadMascotEnabled());
-  const toggleMascot = () => {
-    const next = !mascotOn;
-    setMascotOn(next);
-    saveMascotEnabled(next);
-  };
+  const [mascotOn, toggleMascot] = usePersistedFlag(loadMascotEnabled, saveMascotEnabled);
 
   // Backup
+  const MAX_BACKUP_BYTES = 10 * 1024 * 1024; // refuse oversized files before reading them
   const fileRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>(null);
   const [pending, setPending] = useState<BackupFile | null>(null);
@@ -81,6 +101,10 @@ export function OtherSettingsSection({ theme }: OtherSettingsSectionProps) {
     e.target.value = '';
     if (!file) return;
     setPending(null);
+    if (file.size > MAX_BACKUP_BYTES) {
+      setStatus({ kind: 'error', text: 'Ce fichier est trop volumineux pour être une sauvegarde VOLT (10 Mo maximum).' });
+      return;
+    }
     let text: string;
     try {
       text = await file.text();
@@ -166,20 +190,7 @@ export function OtherSettingsSection({ theme }: OtherSettingsSectionProps) {
             </span>
             <p className={`text-xs mt-0.5 ${muted}`}>Signaux de fin de repos et de série.</p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={soundOn}
-            aria-label="Sons pendant la séance"
-            onClick={toggleSound}
-            className={`relative w-12 h-7 shrink-0 rounded-full transition-colors ${
-              soundOn ? 'bg-gradient-to-r from-[#7C3AED] to-[#EC4899]' : isLight ? 'bg-[#e5d2c1]' : 'bg-[#2a2a2a]'
-            }`}
-          >
-            <span
-              className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${soundOn ? 'translate-x-5' : ''}`}
-            />
-          </button>
+          <ToggleSwitch on={soundOn} onToggle={toggleSound} label="Sons pendant la séance" isLight={isLight} />
         </div>
 
         <div className={`my-4 h-px ${isLight ? 'bg-[#7d5a47]/15' : 'bg-white/[0.06]'}`} />
@@ -195,20 +206,7 @@ export function OtherSettingsSection({ theme }: OtherSettingsSectionProps) {
               Un espace dédié au-dessus de tes statistiques, avec des messages de motivation. Désactivée, l'accueil n'affiche que tes statistiques.
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={mascotOn}
-            aria-label="Mascotte coach sur l'accueil"
-            onClick={toggleMascot}
-            className={`relative w-12 h-7 shrink-0 rounded-full transition-colors ${
-              mascotOn ? 'bg-gradient-to-r from-[#7C3AED] to-[#EC4899]' : isLight ? 'bg-[#e5d2c1]' : 'bg-[#2a2a2a]'
-            }`}
-          >
-            <span
-              className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${mascotOn ? 'translate-x-5' : ''}`}
-            />
-          </button>
+          <ToggleSwitch on={mascotOn} onToggle={toggleMascot} label="Mascotte coach sur l'accueil" isLight={isLight} />
         </div>
       </section>
 

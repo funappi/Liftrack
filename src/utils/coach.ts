@@ -10,7 +10,7 @@ import { loadJSON, saveJSON } from './storage';
 
 export type MascotId = 'coq' | 'chat' | 'singe';
 export type CoachPeriod = 'day' | 'week' | 'month';
-export type CoachMood = 'proud' | 'push' | 'soft';
+type CoachMood = 'proud' | 'push' | 'soft';
 
 export const MASCOTS: Record<MascotId, { name: string; animal: string; image: string }> = {
   coq: { name: 'Coco', animal: 'le coq', image: 'img/mascots/coq.webp' },
@@ -38,7 +38,7 @@ interface PRHit {
   date: ISODate;
 }
 
-export interface CoachFacts {
+interface CoachFacts {
   name: string;
   hour: number;
   /** 0 = Monday … 6 = Sunday */

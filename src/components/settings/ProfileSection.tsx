@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Check, Image as ImageIcon, Minus, Plus, Trash2, User, X } from 'lucide-react';
-import { UserStats } from '../../types';
+import { UserStats, ThemeMode } from '../../types';
 import {
   ACTIVITY_LABELS,
   ActivityLevel,
@@ -12,10 +12,10 @@ import {
 
 type Profile = NonNullable<UserStats['profile']>;
 
-export interface ProfileSectionProps {
+interface ProfileSectionProps {
   userStats: UserStats;
   onUpdateUserStats: (p: Partial<UserStats>) => void;
-  theme: 'dark' | 'warm-light';
+  theme: ThemeMode;
 }
 
 

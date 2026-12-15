@@ -231,10 +231,6 @@ body:not(.theme-warm-light) .from-\[\#090909\] {
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
-body:not(.theme-warm-light) .to-\[\#090909\] {
-  --tw-gradient-to: #161311 var(--tw-gradient-to-position) !important;
-}
-
 /* ========================================================
    LIGHT THEME: "CRÈME #f3dfcb & CUIR CHAUD" OVERRIDES
    Full warm beige/crème, soft cocoa text, terracotta accents
@@ -255,24 +251,16 @@ body.theme-warm-light,
 }
 
 .theme-warm-light .bg-\[\#0A0A0A\],
-.theme-warm-light .bg-\[\#0B0B0B\],
 .theme-warm-light .bg-\[\#0D0D0D\],
 .theme-warm-light .bg-\[\#0E0E0E\],
 .theme-warm-light .bg-\[\#101010\],
-.theme-warm-light .bg-\[\#111111\],
 .theme-warm-light .bg-\[\#121212\],
-.theme-warm-light .bg-\[\#131313\],
 .theme-warm-light .bg-\[\#141414\],
-.theme-warm-light .bg-\[\#151515\],
 .theme-warm-light .bg-\[\#161208\],
 .theme-warm-light .bg-\[\#161616\],
-.theme-warm-light .bg-\[\#171717\],
 .theme-warm-light .bg-\[\#181818\],
-.theme-warm-light .bg-\[\#191919\],
 .theme-warm-light .bg-\[\#1A1A1A\],
-.theme-warm-light .bg-\[\#1B1B1B\],
 .theme-warm-light .bg-\[\#1C1C1C\],
-.theme-warm-light .bg-\[\#1D1D1D\],
 .theme-warm-light .bg-\[\#1E1E1E\],
 .theme-warm-light .bg-\[\#1F1F1F\],
 .theme-warm-light .bg-\[\#202020\],
@@ -316,10 +304,8 @@ body.theme-warm-light,
 /* Ensure no dark-on-dark unreadable boxes with opacity in Light Theme */
 .theme-warm-light .bg-\[\#0D0D0D\]\/60,
 .theme-warm-light .bg-\[\#121212\]\/95,
-.theme-warm-light .bg-\[\#181818\]\/95,
 .theme-warm-light .bg-neutral-900\/40,
-.theme-warm-light .bg-neutral-900\/50,
-.theme-warm-light .bg-neutral-900\/30 {
+.theme-warm-light .bg-neutral-900\/50 {
   background-color: rgba(61, 35, 23, 0.08) !important;
 }
 
@@ -333,11 +319,9 @@ body.theme-warm-light,
 }
 
 /* Modal Backdrops in Light Theme: warm semi-transparent espresso blur instead of pitch black */
-.theme-warm-light .bg-black\/95,
 .theme-warm-light .bg-black\/90,
 .theme-warm-light .bg-black\/85,
 .theme-warm-light .bg-black\/80,
-.theme-warm-light .bg-black\/75,
 .theme-warm-light .bg-black\/70,
 .theme-warm-light .bg-black\/60 {
   background-color: rgba(61, 35, 23, 0.65) !important;
@@ -403,42 +387,24 @@ body.theme-warm-light,
 /* Gradients in light theme - replace dark/black stops with soft warm light stops */
 .theme-warm-light .from-\[\#090909\],
 .theme-warm-light .from-\[\#181818\],
-.theme-warm-light .from-\[\#161616\],
-.theme-warm-light .from-\[\#141414\],
-.theme-warm-light .from-\[\#121212\],
 .theme-warm-light .from-\[\#0E0E0E\],
-.theme-warm-light .from-\[\#0D0D0D\],
 .theme-warm-light .from-\[\#181520\] {
   --tw-gradient-from: #faebe0 var(--tw-gradient-from-position) !important;
   --tw-gradient-to: rgba(250, 235, 224, 0) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
-.theme-warm-light .via-\[\#090909\]\/40,
-.theme-warm-light .via-\[\#181818\]\/60 {
-  --tw-gradient-stops: var(--tw-gradient-from), rgba(250, 235, 224, 0.4) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
-}
-
-.theme-warm-light .via-\[\#090909\]\/70,
-.theme-warm-light .via-\[\#090909\]\/95 {
+.theme-warm-light .via-\[\#090909\]\/70 {
   --tw-gradient-stops: var(--tw-gradient-from), rgba(250, 235, 224, 0.85) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
 }
 
-.theme-warm-light .via-\[\#1C1422\],
-.theme-warm-light .via-\[\#181818\],
-.theme-warm-light .via-\[\#161616\],
-.theme-warm-light .via-\[\#141414\],
-.theme-warm-light .via-\[\#121212\] {
+.theme-warm-light .via-\[\#181818\] {
   --tw-gradient-stops: var(--tw-gradient-from), #f5e3d4 var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
 }
 
-.theme-warm-light .to-\[\#090909\],
-.theme-warm-light .to-\[\#181818\],
 .theme-warm-light .to-\[\#161616\],
 .theme-warm-light .to-\[\#141414\],
-.theme-warm-light .to-\[\#121212\],
-.theme-warm-light .to-\[\#0E0E0E\],
-.theme-warm-light .to-\[\#0D0D0D\] {
+.theme-warm-light .to-\[\#121212\] {
   --tw-gradient-to: #faebe0 var(--tw-gradient-to-position) !important;
 }
 

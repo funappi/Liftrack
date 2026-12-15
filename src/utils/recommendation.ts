@@ -22,7 +22,7 @@ export const getRotationOrder = (workouts: Workout[], saved: string[]): Workout[
   return [...ordered, ...rest];
 };
 
-export interface Recommendation {
+interface Recommendation {
   workout: Workout;
   reason: string;
 }

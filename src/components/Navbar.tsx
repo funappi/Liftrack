@@ -1,11 +1,11 @@
 import React from 'react';
 import { Home, Dumbbell, TrendingUp } from 'lucide-react';
-import { TabType } from '../types';
+import { TabType, ThemeMode } from '../types';
 
 interface NavbarProps {
   activeTab: TabType;
   onTabChange: (tab: TabType) => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange, theme = 'dark' }) => {

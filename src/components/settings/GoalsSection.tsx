@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
-import { UserStats } from '../../types';
+import { UserStats, ThemeMode } from '../../types';
 
-export interface GoalsSectionProps {
+interface GoalsSectionProps {
   userStats: UserStats;
   onUpdateUserStats: (p: Partial<UserStats>) => void;
-  theme: 'dark' | 'warm-light';
+  theme: ThemeMode;
 }
 
 const VOLUME_STEP = 500;

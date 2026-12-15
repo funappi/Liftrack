@@ -3,8 +3,9 @@ import { X, Plus, Trash2, Dumbbell, Check, Eye, EyeOff } from 'lucide-react';
 import { audioSynth } from '../utils/audioSynth';
 import confetti from 'canvas-confetti';
 import { useVoltData } from '../data/VoltDataContext';
-import { LIMITS, sanitizeNumber } from '../data/model';
+import { LIMITS, parseLoad } from '../data/model';
 import { currentPR, findExerciseByName } from '../data/selectors';
+import type { ThemeMode } from '../types';
 
 const COLOR_PRESETS = [
   { name: 'Rose', hex: '#EC4899' },
@@ -28,7 +29,7 @@ const POPULAR_PRESETS = [
 
 interface Manage1RmModalProps {
   onClose: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 /** Draft row edited locally, applied on "Enregistrer" */
@@ -41,15 +42,7 @@ interface DraftRow {
 }
 
 /** '' = no goal (undefined), null = invalid */
-const parseTarget = (s: string): number | undefined | null => {
-  if (!s.trim()) return undefined;
-  const n = sanitizeNumber(s, LIMITS.loadKg[0], LIMITS.loadKg[1]);
-  return n !== null && n > 0 ? n : null;
-};
-const parseLoad = (s: string): number | null => {
-  const n = sanitizeNumber(s, LIMITS.loadKg[0], LIMITS.loadKg[1]);
-  return n !== null && n > 0 ? n : null;
-};
+const parseTarget = (s: string): number | undefined | null => (s.trim() ? parseLoad(s) : undefined);
 
 export const Manage1RmModal: React.FC<Manage1RmModalProps> = ({ onClose, theme }) => {
   const isLight = theme === 'warm-light';

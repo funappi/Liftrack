@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { X, ArrowUp, ArrowDown } from 'lucide-react';
-import { Workout } from '../types';
+import { Workout, ThemeMode } from '../types';
 
 interface RotationModalProps {
   workouts: Workout[];
   onSave: (order: string[]) => void;
   onClose: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export const RotationModal: React.FC<RotationModalProps> = ({ workouts, onSave, onClose, theme = 'dark' }) => {

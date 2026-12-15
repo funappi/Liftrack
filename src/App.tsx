@@ -8,7 +8,6 @@ import { TabType, Workout, UserStats, AchievementBadge, ScheduledDay } from './t
 import { initialUserStats, sampleWorkouts, sampleWeekSchedule, sampleBadges } from './data/mockData';
 import { useVoltData } from './data/VoltDataContext';
 import { todayISO } from './data/model';
-import { currentWeight, latestComposition, totalKcal, totalVisits, checkedDaysCount } from './data/selectors';
 import { Header } from './components/Header';
 import { Navbar } from './components/Navbar';
 import { HomeTab } from './components/HomeTab';
@@ -17,6 +16,7 @@ import { ProgressionTab } from './components/ProgressionTab';
 import { WorkoutDetailModal } from './components/WorkoutDetailModal';
 import { deriveUserStats } from './data/derive';
 import { LiveWorkoutView } from './components/LiveWorkoutView';
+import { RunView } from './components/run/RunView';
 import { loadJSON, saveJSON } from './utils/storage';
 import { CUSTOM_WORKOUT_PREFIX, isCustomWorkout } from './utils/workouts';
 import { DayKey, getParisDayKey } from './utils/dates';
@@ -70,14 +70,12 @@ export default function App() {
       const ids = loadJSON<string[]>(DELETED_WORKOUTS_KEY, []);
       if (!ids.includes(workoutId)) saveJSON(DELETED_WORKOUTS_KEY, [...ids, workoutId]);
     }
-    setSchedule((prev) => {
-      const updated = prev.map((day) => ({
+    updateSchedule((prev) =>
+      prev.map((day) => ({
         ...day,
         sessions: day.sessions.filter((sess) => sess.workoutId !== workoutId),
-      }));
-      saveJSON('volt_schedule', updated);
-      return updated;
-    });
+      }))
+    );
   };
 
   const [themeId, setThemeId] = useState<string>(loadThemeId);
@@ -95,12 +93,20 @@ export default function App() {
 
   const [schedule, setSchedule] = useState<ScheduledDay[]>(() => loadJSON('volt_schedule', sampleWeekSchedule));
 
+  // Every planning change is persisted
+  const updateSchedule = (update: (prev: ScheduledDay[]) => ScheduledDay[]) =>
+    setSchedule((prev) => {
+      const updated = update(prev);
+      saveJSON('volt_schedule', updated);
+      return updated;
+    });
+
   const handleScheduleWorkout = (dayKey: DayKey, workoutId: string) => {
     const targetWorkout = workouts.find((w) => w.id === workoutId);
     if (!targetWorkout) return;
 
-    setSchedule((prev) => {
-      const updated = prev.map((day) => {
+    updateSchedule((prev) =>
+      prev.map((day) => {
         if (day.dayKey !== dayKey) return day;
         const newSession = {
           id: `s-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
@@ -116,24 +122,20 @@ export default function App() {
           ...day,
           sessions: [...day.sessions, newSession],
         };
-      });
-      saveJSON('volt_schedule', updated);
-      return updated;
-    });
+      })
+    );
   };
 
   const handleRemoveScheduledWorkout = (dayKey: string, sessionId: string) => {
-    setSchedule((prev) => {
-      const updated = prev.map((day) => {
+    updateSchedule((prev) =>
+      prev.map((day) => {
         if (day.dayKey !== dayKey) return day;
         return {
           ...day,
           sessions: day.sessions.filter((s) => s.id !== sessionId),
         };
-      });
-      saveJSON('volt_schedule', updated);
-      return updated;
-    });
+      })
+    );
   };
   // Persisted badges with unlocked and grayed-out locked achievements
   const [badges, setBadges] = useState<AchievementBadge[]>(() => {
@@ -156,6 +158,8 @@ export default function App() {
   // Modal & Live workout states
   const [selectedWorkoutForModal, setSelectedWorkoutForModal] = useState<Workout | null>(null);
   const [activeLiveWorkout, setActiveLiveWorkout] = useState<Workout | null>(null);
+  // Mode course : null = fermé, sinon indique s'il faut reprendre la course interrompue
+  const [runMode, setRunMode] = useState<{ resume: boolean } | null>(null);
   const [showBodyCompositionModal, setShowBodyCompositionModal] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSectionId | null>(null);
   const [finishedSummary, setFinishedSummary] = useState<{
@@ -279,8 +283,8 @@ export default function App() {
 
     // Mark today's planned session of this workout as done (persisted)
     const todayKey = getParisDayKey();
-    setSchedule((prevSchedule) => {
-      const updated = prevSchedule.map((day) =>
+    updateSchedule((prevSchedule) =>
+      prevSchedule.map((day) =>
         day.dayKey !== todayKey
           ? day
           : {
@@ -289,10 +293,8 @@ export default function App() {
                 sess.workoutId === summary.workout.id ? { ...sess, status: 'completed' as const } : sess
               ),
             }
-      );
-      saveJSON('volt_schedule', updated);
-      return updated;
-    });
+      )
+    );
   };
 
   return (
@@ -303,7 +305,7 @@ export default function App() {
       {/* Main Container constrained to mobile max-w-lg */}
       <div className={`w-full max-w-lg mx-auto min-h-screen flex flex-col relative ${theme === 'warm-light' ? 'bg-[#f3dfcb]' : 'bg-[#090909]'} shadow-2xl transition-colors duration-300`}>
         {/* Sticky Top Header (Only when not in full-screen Live Workout) */}
-        {!activeLiveWorkout && (
+        {!activeLiveWorkout && !runMode && (
           <Header
             userStats={stats}
             onOpenSettings={() => setSettingsSection('themes')}
@@ -340,6 +342,7 @@ export default function App() {
               onSaveCustomWorkout={handleSaveCustomWorkout}
               onDeleteWorkout={handleDeleteWorkout}
               onScheduleWorkout={handleScheduleWorkout}
+              onStartRun={(resume) => setRunMode({ resume })}
               onRemoveScheduledWorkout={handleRemoveScheduledWorkout}
               weeklyGoal={userStats.weeklyGoalWorkouts}
               weeklyVolumeTargetKg={userStats.weeklyVolumeTargetKg}
@@ -360,7 +363,7 @@ export default function App() {
         </main>
 
         {/* Bottom Mobile Navigation (3 tabs) */}
-        {!activeLiveWorkout && (
+        {!activeLiveWorkout && !runMode && (
           <Navbar activeTab={activeTab} onTabChange={(tab) => setActiveTab(tab)} theme={theme} />
         )}
 
@@ -385,6 +388,20 @@ export default function App() {
             getNotificationContext={() => ({ schedule: scheduleRef.current, workouts: workoutsRef.current })}
             onClose={() => setSettingsSection(null)}
             theme={theme}
+          />
+        )}
+
+        {/* Mode course : réglage, course en direct, bilan (plein écran) */}
+        {runMode && (
+          <RunView
+            theme={theme}
+            weightKg={stats.currentWeightKg}
+            resume={runMode.resume}
+            onFinish={(session) => {
+              addSession(session);
+              setRunMode(null);
+            }}
+            onExit={() => setRunMode(null)}
           />
         )}
 

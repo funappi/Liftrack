@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CUSTOM_WORKOUT_PREFIX } from '../utils/workouts';
 import { Plus, Trash2, Dumbbell, Clock, Check, ChevronUp, ChevronDown, Target, Info, X } from 'lucide-react';
-import { Workout, Exercise, WorkoutCategory } from '../types';
+import { Workout, Exercise, WorkoutCategory, ThemeMode } from '../types';
 import { loadDefaultRestSeconds } from '../utils/preferences';
 import { estimateExerciseSeconds, formatMinSec } from '../utils/workoutTime';
 import { ExerciseCard, SheetButton, SheetCard, SheetLabel, SheetShell, Stepper, sheetInputClass } from './workout/WorkoutSheet';
@@ -9,7 +9,7 @@ import { ExerciseCard, SheetButton, SheetCard, SheetLabel, SheetShell, Stepper, 
 interface CreateWorkoutModalProps {
   onSaveWorkout: (workout: Workout, launchImmediately?: boolean) => void;
   onClose: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 const PRESET_EXERCISES = [

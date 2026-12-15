@@ -20,7 +20,7 @@ interface MetabolismInput {
   leanMassKg?: number;
 }
 
-export interface MetabolismResult {
+interface MetabolismResult {
   bmrMifflin: number;
   bmrKatch: number | null;
   bmr: number;

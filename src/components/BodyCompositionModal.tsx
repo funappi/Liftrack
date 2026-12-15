@@ -12,7 +12,7 @@ import {
   
   
 } from '../utils/bodyComposition';
-import { UserStats } from '../types';
+import { UserStats, ThemeMode } from '../types';
 import { LIMITS } from '../data/model';
 
 interface GraduatedGaugeProps {
@@ -143,7 +143,7 @@ interface BodyCompositionModalProps {
   userStats: UserStats;
   onSaveComposition: (updatedStats: Partial<UserStats>) => void;
   onClose: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export function BodyCompositionModal({
@@ -337,6 +337,16 @@ export function BodyCompositionModal({
     setHipCm(98);
     setWristCm(17.5);
   };
+
+  const wristInput = (
+    <OptionalWristInput
+      show={showOptionalBoneInputs}
+      onToggle={() => setShowOptionalBoneInputs(!showOptionalBoneInputs)}
+      wristCm={wristCm}
+      onWristChange={setWristCm}
+      sliderStyle={getSliderTrack(wristCm, 13, 22, '#F59E0B')}
+    />
+  );
 
   return (
     <div className="num fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
@@ -732,13 +742,7 @@ export function BodyCompositionModal({
               </div>
 
               {/* Bouton pour afficher optionnellement le poignet pour la masse osseuse */}
-              <OptionalWristInput
-                show={showOptionalBoneInputs}
-                onToggle={() => setShowOptionalBoneInputs(!showOptionalBoneInputs)}
-                wristCm={wristCm}
-                onWristChange={setWristCm}
-                sliderStyle={getSliderTrack(wristCm, 13, 22, '#F59E0B')}
-              />
+              {wristInput}
             </div>
           ) : selectedFormula === 'boer_derived' ? (
             /* Cas Boer & James : Aucune circonférence n'est requise */
@@ -757,13 +761,7 @@ export function BodyCompositionModal({
                 </div>
               </div>
 
-              <OptionalWristInput
-                show={showOptionalBoneInputs}
-                onToggle={() => setShowOptionalBoneInputs(!showOptionalBoneInputs)}
-                wristCm={wristCm}
-                onWristChange={setWristCm}
-                sliderStyle={getSliderTrack(wristCm, 13, 22, '#F59E0B')}
-              />
+              {wristInput}
             </div>
           ) : (
             /* Cas US Navy & Synthèse : Circonférences au mètre ruban requises et interactives */

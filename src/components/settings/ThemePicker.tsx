@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { THEMES, ThemeDef, applyThemeToDocument, getTheme } from '../../themes';
+import type { ThemeMode } from '../../types';
 
 interface ThemePickerProps {
   currentThemeId: string;
   /** Appelé sur « Valider ». Le parent persiste (saveThemeId) et met à jour son état de thème. */
   onApply: (id: string) => void;
-  theme: 'dark' | 'warm-light';
+  theme: ThemeMode;
 }
 
 // Mini maquette : couleurs en style inline uniquement (aucune classe de couleur, sinon

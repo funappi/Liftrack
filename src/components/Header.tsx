@@ -1,12 +1,12 @@
 import React from 'react';
 import { Settings } from 'lucide-react';
-import { UserStats } from '../types';
+import { UserStats, ThemeMode } from '../types';
 
 interface HeaderProps {
   userStats: UserStats;
   onOpenSettings: () => void;
   onOpenProfile: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 const DEFAULT_AVATAR = `${import.meta.env.BASE_URL}img/photo-1534528741775-53994a69daeb-200.jpg`;

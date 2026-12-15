@@ -20,12 +20,12 @@ export type { DailyMessage } from './notificationShared';
 // Settings
 // ---------------------------------------------------------------------------
 
-export interface NotificationSettings {
+interface NotificationSettings {
   enabled: boolean;
   time: string; // 'HH:MM'
 }
 
-export interface NotificationContext {
+interface NotificationContext {
   schedule: ScheduledDay[];
   workouts: Workout[];
 }

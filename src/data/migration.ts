@@ -14,7 +14,7 @@ interface LegacyMaxCharge {
   color: string;
 }
 
-export interface LegacySources {
+interface LegacySources {
   prs?: PersonalRecord[];
   maxCharges?: LegacyMaxCharge[];
   measurements?: MeasurementEntry[];

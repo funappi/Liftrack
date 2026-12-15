@@ -5,6 +5,7 @@ import { loadJSON, saveJSON } from '../utils/storage';
 import {
   BodyMetricEntry,
   CompletedSession,
+  RunData,
   DATA_KEY,
   ISODate,
   LIMITS,
@@ -35,7 +36,26 @@ const loadData = (): VoltData => {
 
 const clampLoad = (v: unknown) => sanitizeNumber(v, LIMITS.loadKg[0], LIMITS.loadKg[1]);
 
-export interface VoltDataApi {
+/** Course nettoyée (nombres bornés, splits filtrés et tronqués à 300) ou undefined si invalide */
+const cleanRun = (run: unknown): RunData | undefined => {
+  if (!run || typeof run !== 'object') return undefined;
+  const r = run as Partial<RunData>;
+  const distanceKm = sanitizeNumber(r.distanceKm, LIMITS.distanceKm[0], LIMITS.distanceKm[1]);
+  if (distanceKm === null) return undefined;
+  const splitsSec = (Array.isArray(r.splitsSec) ? r.splitsSec : [])
+    .slice(0, 300)
+    .map((v) => Number(v))
+    .filter((v) => Number.isFinite(v) && v >= 1 && v <= 6 * 3600)
+    .map((v) => Math.round(v * 10) / 10);
+  const out: RunData = { distanceKm, splitsSec, gps: Boolean(r.gps) };
+  const targetKm = r.targetDistanceKm === undefined ? null : sanitizeNumber(r.targetDistanceKm, 0.1, LIMITS.distanceKm[1]);
+  if (targetKm !== null) out.targetDistanceKm = targetKm;
+  const targetSec = r.targetDurationSec === undefined ? null : sanitizeNumber(r.targetDurationSec, 1, LIMITS.durationSec[1]);
+  if (targetSec !== null) out.targetDurationSec = targetSec;
+  return out;
+};
+
+interface VoltDataApi {
   data: VoltData;
   // Records
   addExercise: (name: string, opts?: Partial<Pick<TrackedExercise, 'category' | 'color' | 'startKg' | 'targetKg' | 'showInMaxCharges'>>) => string | null;
@@ -215,8 +235,10 @@ export const VoltDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const addSession = useCallback((s: Omit<CompletedSession, 'id'>) => {
+    const run = s.run === undefined ? undefined : cleanRun(s.run);
     const session: CompletedSession = {
       ...s,
+      run,
       durationSec: sanitizeNumber(s.durationSec, LIMITS.durationSec[0], LIMITS.durationSec[1]) ?? 0,
       kcal: Math.round(sanitizeNumber(s.kcal, LIMITS.kcal[0], LIMITS.kcal[1]) ?? 0),
       volumeKg: sanitizeNumber(s.volumeKg, LIMITS.volumeKg[0], LIMITS.volumeKg[1]) ?? 0,

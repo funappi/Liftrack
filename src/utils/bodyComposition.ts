@@ -18,7 +18,7 @@ export type BodyFatFormulaType = 'us_navy' | 'deurenberg' | 'boer_derived' | 'av
 
 type RequiredFieldKey = 'gender' | 'age' | 'weight' | 'height' | 'waist' | 'neck' | 'hip' | 'wrist';
 
-export interface FormulaMeta {
+interface FormulaMeta {
   id: BodyFatFormulaType;
   name: string;
   precisionPercent: number; // e.g. 91%
@@ -290,7 +290,7 @@ export function calculateCustomGoalStats(
   };
 }
 
-export interface BodyCompositionOutput {
+interface BodyCompositionOutput {
   // Poids total
   totalWeightKg: number;
 
@@ -551,7 +551,7 @@ interface LadderTier {
   advice: string;
 }
 
-export interface CompartmentLadder {
+interface CompartmentLadder {
   title: string;
   unit: string;
   definition: string;

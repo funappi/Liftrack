@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { Trophy, Plus, Award, Activity, Lock, Edit3, Pencil, Sparkles, Scale, TrendingUp, Target, X } from 'lucide-react';
-import { UserStats, AchievementBadge } from '../types';
+import { UserStats, AchievementBadge, ThemeMode } from '../types';
 import { audioSynth } from '../utils/audioSynth';
 import confetti from 'canvas-confetti';
 import { EditStatModal, EditableStatType } from './EditStatModal';
@@ -8,10 +8,11 @@ import { PerformanceTrackerView } from './PerformanceTrackerView';
 import { BadgeDetailModal } from './BadgeDetailModal';
 import { getBadgeUnlockRequirement } from './BadgeIcon';
 import { BadgeProgress } from './BadgeProgress';
+import { badgeProgressPercent } from '../utils/badges';
 import { Manage1RmModal } from './Manage1RmModal';
 import { BlockGrid } from './layout/BlockGrid';
 import { useVoltData } from '../data/VoltDataContext';
-import { LIMITS, PREntry, TrackedExercise, formatShortDate, sanitizeNumber } from '../data/model';
+import { LIMITS, TrackedExercise, formatShortDate, parseLoad, sanitizeNumber, signed } from '../data/model';
 import {
   averageMaxChargesProgress,
   currentPR,
@@ -22,6 +23,7 @@ import {
   latestComposition,
   maxChargesExercises,
   prGain,
+  recordEntry,
   sessionsPerWeek,
   sortedHistory,
   startPR,
@@ -38,25 +40,10 @@ interface ProgressionTabProps {
   onUpdateUserStats?: (updated: Partial<UserStats>) => void;
   onUnlockBadge?: (badgeId: string) => void;
   onOpenBodyComposition?: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 const NEW_EXERCISE = '__new__';
-
-/** Valid load (> 0, within LIMITS) or null */
-const parseLoad = (s: string): number | null => {
-  const n = sanitizeNumber(s, LIMITS.loadKg[0], LIMITS.loadKg[1]);
-  return n !== null && n > 0 ? n : null;
-};
-const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-
-/** Entry holding the current record (latest one if reached several times) */
-const recordEntry = (ex: TrackedExercise): PREntry | null => {
-  const cur = currentPR(ex);
-  if (cur === null) return null;
-  const hits = sortedHistory(ex).filter((h) => h.weightKg === cur);
-  return hits[hits.length - 1] ?? null;
-};
 
 export const ProgressionTab: React.FC<ProgressionTabProps> = ({
   userStats,
@@ -182,7 +169,7 @@ export const ProgressionTab: React.FC<ProgressionTabProps> = ({
   };
 
   const unlockedCount = badges.filter((b) => !b.isLocked).length;
-  const lockedCount = badges.filter((b) => b.isLocked).length;
+  const lockedCount = badges.length - unlockedCount;
 
   const filteredBadges = badges.filter((badge) => {
     if (badgeFilter === 'unlocked') return !badge.isLocked;
@@ -748,9 +735,7 @@ export const ProgressionTab: React.FC<ProgressionTabProps> = ({
                 <div className="grid grid-cols-1 @xs:grid-cols-2 gap-3">
                   {filteredBadges.map((badge) => {
                     const isLocked = badge.isLocked ?? false;
-                    const progressPercent = badge.progressTarget && badge.progressCurrent
-                      ? Math.min(100, Math.round((badge.progressCurrent / badge.progressTarget) * 100))
-                      : 0;
+                    const progressPercent = badgeProgressPercent(badge);
 
                     return (
                       <div

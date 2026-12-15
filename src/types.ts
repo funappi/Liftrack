@@ -192,3 +192,6 @@ export interface WorkoutExerciseSession {
   restSeconds: number | null; // null = DÉSACTIVÉ
   sets: WorkoutSetSession[];
 }
+
+/** Mode de couleur des composants (voir themes.ts pour les thèmes complets). */
+export type ThemeMode = 'dark' | 'warm-light';

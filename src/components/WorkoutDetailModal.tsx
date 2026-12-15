@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Clock, Flame, Dumbbell, Play, Check, Info, Target } from 'lucide-react';
-import { Workout, Exercise } from '../types';
+import { Workout, Exercise, ThemeMode } from '../types';
 import { audioSynth } from '../utils/audioSynth';
 import { estimateExerciseSeconds, formatMinSec } from '../utils/workoutTime';
 import { ExerciseCard, SheetButton, SheetCard, SheetShell, Stepper } from './workout/WorkoutSheet';
@@ -9,7 +9,7 @@ interface WorkoutDetailModalProps {
   workout: Workout;
   onClose: () => void;
   onStart: (workout: Workout) => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export const WorkoutDetailModal: React.FC<WorkoutDetailModalProps> = ({ workout, onClose, onStart, theme = 'dark' }) => {

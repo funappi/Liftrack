@@ -58,6 +58,18 @@ export interface LoggedExercise {
   sets: LoggedSet[];
 }
 
+/** Données d'une course (mode course) */
+export interface RunData {
+  /** Distance totale parcourue, en km */
+  distanceKm: number;
+  /** Durée de chaque kilomètre COMPLET, en secondes, dans l'ordre */
+  splitsSec: number[];
+  targetDistanceKm?: number;
+  targetDurationSec?: number;
+  /** true si la distance vient du GPS */
+  gps: boolean;
+}
+
 export interface CompletedSession {
   id: string;
   date: ISODate;
@@ -72,6 +84,8 @@ export interface CompletedSession {
   exercises?: LoggedExercise[];
   /** Free note about the whole session */
   notes?: string;
+  /** Présent uniquement pour une course (mode course) */
+  run?: RunData;
 }
 
 export interface VoltData {
@@ -108,6 +122,9 @@ export const parseISODate = (iso: ISODate): Date => {
 export const formatShortDate = (iso: ISODate): string =>
   parseISODate(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
 
+/** Number with an explicit sign for gains: "+5", "-2", "0" */
+export const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
 // --- Validation (used by every mutation) ---
 
 /** Finite number within realistic bounds, rounded to 0.1; otherwise null */
@@ -126,7 +143,14 @@ export const LIMITS = {
   waterL: [0, 120],
   durationSec: [0, 6 * 3600],
   kcal: [0, 10000],
+  distanceKm: [0, 300],
   volumeKg: [0, 200000],
   baselineSessions: [0, 100000],
   baselineKcal: [0, 10000000],
 } as const;
+
+/** Valid load (> 0, within LIMITS) or null */
+export const parseLoad = (s: string): number | null => {
+  const n = sanitizeNumber(s, LIMITS.loadKg[0], LIMITS.loadKg[1]);
+  return n !== null && n > 0 ? n : null;
+};

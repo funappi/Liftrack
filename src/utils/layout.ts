@@ -27,6 +27,7 @@ export const LAYOUT_BLOCKS: Record<LayoutTab, { id: string; label: string }[]> =
   workouts: [
     { id: 'tracker', label: 'Suivi de la semaine' },
     { id: 'create', label: 'Créer ma séance' },
+    { id: 'run', label: 'Mode course' },
     { id: 'list', label: 'Mes séances' },
   ],
   progress: [

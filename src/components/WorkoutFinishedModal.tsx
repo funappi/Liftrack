@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { Trophy, Flame, Dumbbell, Clock, Share2, ArrowRight, Zap, CheckCircle2, X } from 'lucide-react';
-import { Workout } from '../types';
+import { Workout, ThemeMode } from '../types';
 import { audioSynth } from '../utils/audioSynth';
 
 interface WorkoutFinishedModalProps {
@@ -12,7 +12,7 @@ interface WorkoutFinishedModalProps {
     totalVolumeKg: number;
   };
   onClose: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export const WorkoutFinishedModal: React.FC<WorkoutFinishedModalProps> = ({

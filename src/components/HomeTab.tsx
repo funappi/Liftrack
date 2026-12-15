@@ -1,11 +1,12 @@
 import { computeGoalProgress } from '../utils/goalProgress';
 import React, { useState, useMemo } from 'react';
 import { Play, Flame, ArrowRight, Zap, Target, Dumbbell, Clock, Edit3, Lock, Award, Scale, Utensils } from 'lucide-react';
-import { Workout, UserStats, AchievementBadge, ScheduledDay } from '../types';
+import { Workout, UserStats, AchievementBadge, ScheduledDay, ThemeMode } from '../types';
 import { EditStatModal, EditableStatType } from './EditStatModal';
 import { BadgeDetailModal } from './BadgeDetailModal';
 import { getBadgeUnlockRequirement } from './BadgeIcon';
 import { BadgeProgress } from './BadgeProgress';
+import { badgeProgressPercent } from '../utils/badges';
 import { RotationModal } from './RotationModal';
 import { getRotationOrder, loadRotation, recommendWorkout, saveRotation } from '../utils/recommendation';
 import { useVoltData } from '../data/VoltDataContext';
@@ -29,7 +30,7 @@ interface HomeTabProps {
   onOpenBodyComposition?: () => void;
   // Opens Settings > Profil (the macros card links to the metabolism calculator)
   onOpenProfile?: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export const HomeTab: React.FC<HomeTabProps> = ({
@@ -526,9 +527,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 pt-1 @xs:-mx-4 @xs:px-4">
           {badges.map((badge) => {
             const isLocked = badge.isLocked ?? false;
-            const progressPercent = badge.progressTarget && badge.progressCurrent
-              ? Math.min(100, Math.round((badge.progressCurrent / badge.progressTarget) * 100))
-              : 0;
+            const progressPercent = badgeProgressPercent(badge);
 
             return (
               <div

@@ -3,10 +3,11 @@ import { ChevronLeft, ChevronRight, Trash2, Plus, Calendar, Scale, ArrowLeft, Ch
 import { useVoltData } from '../data/VoltDataContext';
 import { sortedHistory as sortedExerciseHistory, weightSeries } from '../data/selectors';
 import { ISODate, LIMITS, parseISODate, todayISO } from '../data/model';
+import type { ThemeMode } from '../types';
 
 interface PerformanceTrackerViewProps {
   onClose?: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 const WEIGHT_METRIC = 'poids';

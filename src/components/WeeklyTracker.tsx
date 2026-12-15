@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Clock, Flame, CheckCircle, Plus, ChevronRight, Zap, Check, Trash2 } from 'lucide-react';
-import { ScheduledDay, Workout } from '../types';
+import { ScheduledDay, Workout, ThemeMode } from '../types';
 import { ScheduleWorkoutModal } from './ScheduleWorkoutModal';
 import { DayKey, getParisDayKey } from '../utils/dates';
 import { useVoltData } from '../data/VoltDataContext';
@@ -18,7 +18,7 @@ interface WeeklyTrackerProps {
   onRemoveScheduledWorkout?: (dayKey: string, sessionId: string) => void;
   // Screen title row; receives the opener of the schedule modal for its "Programmer" button
   renderHeader: (openSchedule: () => void) => React.ReactNode;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
   // Weekly lifted volume goal (kg), shown next to the volume of the week
   weeklyVolumeTargetKg?: number;
 }

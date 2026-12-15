@@ -13,6 +13,14 @@ export const sortedHistory = (ex: TrackedExercise): PREntry[] => [...ex.history]
 export const currentPR = (ex: TrackedExercise): number | null =>
   ex.history.length ? Math.max(...ex.history.map((h) => h.weightKg)) : null;
 
+/** Entry holding the current record (latest one if reached several times) */
+export const recordEntry = (ex: TrackedExercise): PREntry | null => {
+  const cur = currentPR(ex);
+  if (cur === null) return null;
+  const hits = sortedHistory(ex).filter((h) => h.weightKg === cur);
+  return hits[hits.length - 1] ?? null;
+};
+
 /** Starting load = value set by the user, otherwise the first logged entry */
 export const startPR = (ex: TrackedExercise): number | null => {
   if (typeof ex.startKg === 'number') return ex.startKg;

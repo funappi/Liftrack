@@ -3,12 +3,12 @@ import { CompletedSession, LoggedSet } from '../data/model';
 // Progressive overload: "double progression". Stay at the same load and add reps until the top of the
 // rep range is reached on every set, then raise the load and go back to the bottom of the range.
 
-export interface RepRange {
+interface RepRange {
   min: number;
   max: number;
 }
 
-export const DEFAULT_REP_RANGE: RepRange = { min: 8, max: 12 };
+const DEFAULT_REP_RANGE: RepRange = { min: 8, max: 12 };
 
 /** "8-12" -> 8..12, "10" / 10 -> 10..10, anything else (0, "max", "") -> null */
 export const parseRepRange = (reps: number | string | undefined | null): RepRange | null => {
@@ -24,7 +24,7 @@ export const parseRepRange = (reps: number | string | undefined | null): RepRang
 
 const norm = (name: string) => name.trim().toLowerCase();
 
-export interface LastPerformance {
+interface LastPerformance {
   date: string;
   /** Working sets only (warm-ups removed), in the order they were done */
   sets: LoggedSet[];
@@ -47,7 +47,7 @@ export const lastPerformance = (sessions: CompletedSession[], exerciseName: stri
 /** "60kg x 10" */
 export const formatSet = (set: LoggedSet | undefined): string => (set ? `${set.weightKg}kg x ${set.reps}` : '-');
 
-export interface OverloadSuggestion {
+interface OverloadSuggestion {
   weightKg: number;
   reps: number;
   kind: 'increase-load' | 'add-rep';

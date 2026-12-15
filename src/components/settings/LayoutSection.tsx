@@ -10,9 +10,10 @@ import {
   resetLayout,
   saveLayout,
 } from '../../utils/layout';
+import type { ThemeMode } from '../../types';
 
 interface LayoutSectionProps {
-  theme: 'dark' | 'warm-light';
+  theme: ThemeMode;
 }
 
 const WIDTHS: { id: BlockWidth; label: string }[] = [

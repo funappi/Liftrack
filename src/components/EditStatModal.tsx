@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Check, Flame, Zap, Award, Sparkles, ChevronRight } from 'lucide-react';
-import { UserStats } from '../types';
+import { UserStats, ThemeMode } from '../types';
 import { LIMITS } from '../data/model';
 import { computeGoalProgress } from '../utils/goalProgress';
 import { audioSynth } from '../utils/audioSynth';
@@ -15,7 +15,7 @@ interface EditStatModalProps {
   onClose: () => void;
   onSave: (updatedStats: Partial<UserStats>) => void;
   onOpenBodyComposition?: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export const EditStatModal: React.FC<EditStatModalProps> = ({

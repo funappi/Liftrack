@@ -1,16 +1,17 @@
 import React from 'react';
 import { X, Lock, CheckCircle2, Zap, Play } from 'lucide-react';
-import { AchievementBadge } from '../types';
+import { AchievementBadge, ThemeMode } from '../types';
 import { audioSynth } from '../utils/audioSynth';
 import confetti from 'canvas-confetti';
 import { getBadgeUnlockRequirement } from './BadgeIcon';
+import { badgeProgressPercent } from '../utils/badges';
 
 interface BadgeDetailModalProps {
   badge: AchievementBadge;
   onClose: () => void;
   onUnlockBadge?: (badgeId: string) => void;
   onStartTraining?: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 export const BadgeDetailModal: React.FC<BadgeDetailModalProps> = ({
@@ -22,9 +23,7 @@ export const BadgeDetailModal: React.FC<BadgeDetailModalProps> = ({
 }) => {
   const isLight = theme === 'warm-light';
   const isLocked = badge.isLocked ?? false;
-  const progressPercent = badge.progressTarget && badge.progressCurrent
-    ? Math.min(100, Math.round((badge.progressCurrent / badge.progressTarget) * 100))
-    : (isLocked ? 40 : 100);
+  const progressPercent = badgeProgressPercent(badge, isLocked ? 40 : 100);
 
   const getRarityBadge = (rarity?: string) => {
     switch (rarity) {

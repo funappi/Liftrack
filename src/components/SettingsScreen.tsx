@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Bell, LayoutGrid, Palette, SlidersHorizontal, Target, User } from 'lucide-react';
-import { ScheduledDay, UserStats, Workout } from '../types';
+import { ScheduledDay, UserStats, Workout, ThemeMode } from '../types';
 import { ProfileSection } from './settings/ProfileSection';
 import { ThemePicker } from './settings/ThemePicker';
 import { GoalsSection } from './settings/GoalsSection';
@@ -18,7 +18,7 @@ interface SettingsScreenProps {
   onApplyTheme: (id: string) => void;
   getNotificationContext: () => { schedule: ScheduledDay[]; workouts: Workout[] };
   onClose: () => void;
-  theme: 'dark' | 'warm-light';
+  theme: ThemeMode;
 }
 
 const SECTIONS: { id: SettingsSectionId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [

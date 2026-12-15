@@ -5,7 +5,7 @@ const BACKUP_APP = 'volt-athlete';
 const BACKUP_VERSION = 1;
 const BACKUP_KEY_PREFIX = 'volt_';
 // Transient state, never saved nor restored (an old backup must not resurrect a dead session)
-const BACKUP_EXCLUDED_KEYS = ['volt_live_draft'];
+const BACKUP_EXCLUDED_KEYS = ['volt_live_draft', 'volt_run_draft'];
 
 export interface BackupFile {
   app: typeof BACKUP_APP;
@@ -33,7 +33,7 @@ export function backupFileName(now: Date = new Date()): string {
   return `volt-sauvegarde-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
 }
 
-export type ParseResult = { ok: true; backup: BackupFile } | { ok: false; error: string };
+type ParseResult = { ok: true; backup: BackupFile } | { ok: false; error: string };
 
 export function parseBackup(text: string): ParseResult {
   let raw: unknown;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, Check, Clock, Dumbbell, Flame, ListChecks } from 'lucide-react';
-import { Workout } from '../types';
+import { Workout, ThemeMode } from '../types';
 import { DayKey } from '../utils/dates';
 import { isCustomWorkout } from '../utils/workouts';
 import { ExerciseSummary, SheetButton, SheetCard, SheetLabel, SheetShell, sheetInputClass } from './workout/WorkoutSheet';
@@ -11,7 +11,7 @@ interface ScheduleWorkoutModalProps {
   initialDayKey?: DayKey;
   onSchedule: (dayKey: DayKey, workoutId: string) => void;
   onClose: () => void;
-  theme?: 'dark' | 'warm-light';
+  theme?: ThemeMode;
 }
 
 const DAYS_OF_WEEK: { key: DayKey; label: string }[] = [

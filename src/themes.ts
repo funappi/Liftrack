@@ -6,9 +6,9 @@
 // Ce fichier est aussi importé par le script Node : il ne doit contenir que de la syntaxe TS
 // effaçable (pas d'enum, pas d'import) et n'accéder au DOM / localStorage que dans des fonctions.
 
-export type ThemeBase = 'dark' | 'warm-light';
+type ThemeBase = 'dark' | 'warm-light';
 
-export type ThemeId =
+type ThemeId =
   | 'velours'
   | 'creme'
   | 'noir-oled'
