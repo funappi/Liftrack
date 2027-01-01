@@ -1827,9 +1827,6 @@ export function BodyCompositionModal({
                           <span className="text-xs font-black uppercase text-white block">
                             {tier.name}
                           </span>
-                          <span className="text-2xs text-[#A7A7A7]">
-                            {tier.rangeLabel}
-                          </span>
                         </div>
                       </div>
 
